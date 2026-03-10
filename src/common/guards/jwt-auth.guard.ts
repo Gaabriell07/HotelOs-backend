@@ -9,15 +9,19 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
     super();
   }
 
-  canActivate(context: ExecutionContext) {
-    // Allow routes decorated with @Public() to skip JWT check
-    const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
-      context.getHandler(),
-      context.getClass(),
-    ]);
+  canActivate(_context: ExecutionContext) {
+    // ─── AUTH DESACTIVADO ────────────────────────────────────────────────────
+    // El login fue eliminado del frontend. Todos los endpoints son públicos.
+    // Para reactivar la autenticación JWT, borra esta línea y descomenta el
+    // bloque de abajo.
+    return true;
 
-    if (isPublic) return true;
-
-    return super.canActivate(context);
+    // ─── Código original (reactivar cuando se vuelva a necesitar login) ──────
+    // const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
+    //   _context.getHandler(),
+    //   _context.getClass(),
+    // ]);
+    // if (isPublic) return true;
+    // return super.canActivate(_context);
   }
 }

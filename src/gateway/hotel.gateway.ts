@@ -8,7 +8,6 @@ import {
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 import { Logger } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
 
 // WebSocket events emitted to clients
 export const WS_EVENTS = {
@@ -38,7 +37,7 @@ export class HotelGateway
   private logger = new Logger('HotelGateway');
   private connectedClients = new Map<string, string>(); // socketId → userName
 
-  constructor(private jwtService: JwtService) {}
+  constructor() {}
 
   afterInit() {
     this.logger.log('🔌 WebSocket Gateway initialized');
@@ -48,26 +47,11 @@ export class HotelGateway
   // Connection lifecycle
   // ──────────────────────────────────────────
   handleConnection(client: Socket) {
-    try {
-      const token =
-        client.handshake.auth?.token ||
-        client.handshake.headers?.authorization?.replace('Bearer ', '');
-
-      if (!token) {
-        client.disconnect();
-        return;
-      }
-
-      const payload = this.jwtService.verify(token);
-      this.connectedClients.set(client.id, payload.name);
-      this.logger.log(`✅ Client connected: ${payload.name} (${client.id})`);
-
-      // Put client into the main dashboard room
-      client.join('dashboard');
-    } catch {
-      this.logger.warn(`❌ Unauthorized WS connection: ${client.id}`);
-      client.disconnect();
-    }
+    // No auth required — accept all connections
+    const clientId = client.id
+    this.connectedClients.set(clientId, `receptionist-${clientId.slice(0, 6)}`)
+    this.logger.log(`✅ Client connected: ${clientId}`)
+    client.join('dashboard')
   }
 
   handleDisconnect(client: Socket) {
